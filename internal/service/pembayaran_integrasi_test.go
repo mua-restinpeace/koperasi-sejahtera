@@ -357,3 +357,54 @@ func TestIntegrasi_BatalkanPembayaranDuaKali(t *testing.T) {
 		)
 	}
 }
+func TestIntegrasi_PratinjauTagihanSebelumJatuhTempo(t *testing.T) {
+	_, svc, ctx, idPinjaman := siapPembayaranIntegrasi(t)
+
+	hasil, err := svc.PratinjauTagihanAngsuran(
+		ctx,
+		idPinjaman,
+		time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC),
+	)
+	if err != nil {
+		t.Fatalf("PratinjauTagihanAngsuran: %v", err)
+	}
+
+	if hasil.SisaPokok != 1000000 {
+		t.Errorf("sisa pokok = %d, ingin 1000000", hasil.SisaPokok)
+	}
+	if hasil.SisaJasa != 60000 {
+		t.Errorf("sisa jasa = %d, ingin 60000", hasil.SisaJasa)
+	}
+	if hasil.Denda != 0 {
+		t.Errorf("denda = %d, ingin 0", hasil.Denda)
+	}
+	if hasil.Total != 1060000 {
+		t.Errorf("total = %d, ingin 1060000", hasil.Total)
+	}
+}
+
+func TestIntegrasi_PratinjauTagihanTunggakanDanAngsuranBerjalan(t *testing.T) {
+	_, svc, ctx, idPinjaman := siapPembayaranIntegrasi(t)
+
+	hasil, err := svc.PratinjauTagihanAngsuran(
+		ctx,
+		idPinjaman,
+		time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC),
+	)
+	if err != nil {
+		t.Fatalf("PratinjauTagihanAngsuran: %v", err)
+	}
+
+	if hasil.SisaPokok != 2000000 {
+		t.Errorf("sisa pokok = %d, ingin 2000000", hasil.SisaPokok)
+	}
+	if hasil.SisaJasa != 120000 {
+		t.Errorf("sisa jasa = %d, ingin 120000", hasil.SisaJasa)
+	}
+	if hasil.Denda != 2000 {
+		t.Errorf("denda = %d, ingin 2000", hasil.Denda)
+	}
+	if hasil.Total != 2122000 {
+		t.Errorf("total = %d, ingin 2122000", hasil.Total)
+	}
+}
