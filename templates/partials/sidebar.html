@@ -1,3 +1,4 @@
+
 {{define "sidebar"}}
 <aside class="sidebar">
     <div class="logo">
@@ -50,6 +51,16 @@
             </svg>
             Simpanan
         </a>
+
+        {{if and .Pengguna (eq .Pengguna.Role "admin")}}
+        <a href="/pengurus" class="{{if eq .MenuAktif "pengurus"}}active{{end}}">
+            <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="8" r="4"/>
+                <path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>
+            </svg>
+            Manajemen Pengurus
+        </a>
+        {{end}}
     </nav>
 
     <div class="sidebar-spacer"></div>
@@ -67,12 +78,11 @@
 
         <div class="user-info">
             <b>{{.Pengguna.NamaLengkap}}</b>
-            <small>Pengurus</small>
+            <small>{{if eq .Pengguna.Role "admin"}}Administrator{{else}}Pengurus{{end}}</small>
         </div>
 
         <form method="post" action="/logout">
             <input type="hidden" name="csrf_token" value="{{.CSRF}}">
-
             <button type="submit" class="logout-btn" aria-label="Keluar">
                 <svg viewBox="0 0 24 24">
                     <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>

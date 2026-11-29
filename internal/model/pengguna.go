@@ -6,4 +6,5 @@ type Pengguna struct {
 	PasswordHash string
 	NamaLengkap  string
 	Aktif        bool
+	Role         string
 }
