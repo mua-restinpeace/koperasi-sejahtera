@@ -2,12 +2,14 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 	"time"
 
+	"github.com/mua-restinpeace/koperasi-sejahtera/internal/model"
 	"github.com/mua-restinpeace/koperasi-sejahtera/internal/service"
 )
 
@@ -16,6 +18,12 @@ type PembayaranService interface {
 		ctx context.Context,
 		idPinjaman int64,
 	) (service.DetailPinjaman, error)
+
+	PratinjauTagihanAngsuran(
+		ctx context.Context,
+		idPinjaman int64,
+		tanggalBayar time.Time,
+	) (model.RincianTagihanAngsuran, error)
 
 	CatatPembayaran(
 		ctx context.Context,
@@ -85,6 +93,56 @@ func (h *Handler) CatatPelunasan(w http.ResponseWriter, r *http.Request) {
 	)
 
 	h.hasilPembayaran(w, r, id, "pelunasan", err)
+}
+
+// PratinjauTagihanAngsuran menampilkan rincian tagihan berdasarkan tanggal pilihan.
+func (h *Handler) PratinjauTagihanAngsuran(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+	id, ok := idDariPath(r)
+	if !ok {
+		h.notFound(w)
+		return
+	}
+
+	tanggal, err := time.Parse(
+		"2006-01-02",
+		r.URL.Query().Get("tanggal_bayar"),
+	)
+	if err != nil {
+		http.Error(w, "Tanggal pembayaran tidak valid", http.StatusBadRequest)
+		return
+	}
+
+	rincian, err := h.svc.Pembayaran.PratinjauTagihanAngsuran(
+		r.Context(),
+		id,
+		tanggal,
+	)
+
+	var ve *service.ValidasiError
+	switch {
+	case errors.Is(err, service.ErrPinjamanTidakDitemukan):
+		h.notFound(w)
+		return
+	case errors.Is(err, service.ErrPinjamanTidakAktif):
+		http.Error(w, "Pinjaman tidak aktif", http.StatusUnprocessableEntity)
+		return
+	case errors.As(err, &ve):
+		http.Error(w, "Data pratinjau tidak valid", http.StatusBadRequest)
+		return
+	case err != nil:
+		h.internalError(w, r, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+
+	if err := json.NewEncoder(w).Encode(rincian); err != nil {
+		h.internalError(w, r, err)
+	}
 }
 
 // BatalkanPembayaran membatalkan pembayaran berdasarkan ID pembayaran.

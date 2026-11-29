@@ -30,3 +30,10 @@ type RincianPelunasan struct {
 	BiayaAdmin        int64
 	Total             int64
 }
+
+type RincianTagihanAngsuran struct {
+	SisaPokok int64
+	SisaJasa  int64
+	Denda     int64
+	Total     int64
+}

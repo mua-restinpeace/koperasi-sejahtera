@@ -131,6 +131,7 @@ type DetailPinjaman struct {
 	Angsuran          []model.StatusAngsuran
 	RiwayatPembayaran []model.Pembayaran
 	RincianPelunasan  model.RincianPelunasan
+	TanggalHariIni    string
 }
 
 func NewPembayaranService(
@@ -502,6 +503,7 @@ func (s *PembayaranService) GetDetailPinjaman(
 			Pinjaman:          pinjaman.Pinjaman,
 			Angsuran:          statusAngsuran,
 			RiwayatPembayaran: riwayat,
+			TanggalHariIni:    tanggal.Format("2006-01-02"),
 		}
 
 		if pinjaman.Status == "aktif" {
@@ -609,6 +611,91 @@ func (s *PembayaranService) hitungRincianPelunasan(
 	return helper.HitungPelunasan(
 		status, tanggal, s.biayaAdminBps,
 	), nil
+}
+
+// PratinjauTagihanAngsuran menghitung total tagihan angsuran
+// berdasarkan tanggal pembayaran yang dipilih tanpa mencatat pembayaran.
+func (s *PembayaranService) PratinjauTagihanAngsuran(
+	ctx context.Context,
+	idPinjaman int64,
+	tanggalBayar time.Time,
+) (model.RincianTagihanAngsuran, error) {
+	_, ok := IdentitasDari(ctx)
+	if !ok {
+		return model.RincianTagihanAngsuran{}, ErrBelumLogin
+	}
+
+	if idPinjaman <= 0 {
+		return model.RincianTagihanAngsuran{}, pesanValidasi(
+			"pinjaman",
+			"Pinjaman tidak valid.",
+		)
+	}
+
+	tanggal := s.tanggalBisnis(tanggalBayar)
+	if tanggal.IsZero() {
+		return model.RincianTagihanAngsuran{}, pesanValidasi(
+			"tanggal_bayar",
+			"Tanggal pembayaran wajib diisi.",
+		)
+	}
+
+	var rincian model.RincianTagihanAngsuran
+
+	err := s.db.DenganTx(ctx, func(tx database.DBTX) error {
+		pinjaman, err := s.pinjamanRepo.GetByID(
+			ctx, tx, idPinjaman,
+		)
+		if errors.Is(err, repository.ErrTidakDitemukan) {
+			return ErrPinjamanTidakDitemukan
+		}
+		if err != nil {
+			return err
+		}
+
+		if pinjaman.Status != "aktif" {
+			return ErrPinjamanTidakAktif
+		}
+
+		jadwal, err := s.angsuranRepo.ListByPinjaman(
+			ctx, tx, idPinjaman,
+		)
+		if err != nil {
+			return err
+		}
+
+		pembayaran, err := s.pembayaranRepo.ListAktifByPinjaman(
+			ctx, tx, idPinjaman,
+		)
+		if err != nil {
+			return err
+		}
+
+		status, err := helper.HitungStatus(
+			jadwal, pembayaran, tanggal, s.aturan,
+		)
+		if err != nil {
+			return err
+		}
+
+		for _, angsuran := range status {
+			rincian.SisaPokok += angsuran.SisaPokok()
+			rincian.SisaJasa += angsuran.SisaJasa()
+			rincian.Denda += angsuran.DendaTerutang
+		}
+
+		rincian.Total = rincian.SisaPokok +
+			rincian.SisaJasa +
+			rincian.Denda
+
+		return nil
+	})
+
+	if err != nil {
+		return model.RincianTagihanAngsuran{}, err
+	}
+
+	return rincian, nil
 }
 
 // perbaruiStatus menyinkronkan status pinjaman dengan hasil replay.
