@@ -81,6 +81,7 @@ func run(log *slog.Logger) error {
 		service.HasherPBKDF2{},
 	)
 
+	laporanSvc := service.NewLaporanService(sumber, repository.LaporanRepo{}, cfg.BiayaAdminBps, zona, nil).DenganWajib(cfg.SimpananWajib)
 	pinjamanSvc := service.NewPinjamanService(
 		sumber,
 		repository.PinjamanRepo{},
@@ -101,6 +102,7 @@ func run(log *slog.Logger) error {
 		Auth:       authService,
 		Anggota:    anggotaSvc,
 		Simpanan:   simpananSvc,
+		Laporan:    laporanSvc,
 		Pinjaman:   pinjamanSvc,
 		Pembayaran: pembayaranSvc,
 		Pengurus:   pengurusSvc,

@@ -128,7 +128,39 @@
                             id="tanggal_bayar"
                             name="tanggal_bayar"
                             type="date"
+                            value="{{.Pembayaran.TanggalHariIni}}"
                             required>
+                    </div>
+                    <div
+                        class="payment-estimate"
+                        id="rincian-tagihan"
+                        data-preview-url="/pinjaman/{{.Pembayaran.Pinjaman.ID}}/pratinjau-tagihan">
+
+                        <strong>Rincian Tagihan Angsuran</strong>
+
+                        <div class="payment-estimate-row">
+                            <span>Sisa Pokok</span>
+                            <span id="tagihan-sisa-pokok">Memuat...</span>
+                        </div>
+
+                        <div class="payment-estimate-row">
+                            <span>Sisa Jasa</span>
+                            <span id="tagihan-sisa-jasa">Memuat...</span>
+                        </div>
+
+                        <div class="payment-estimate-row">
+                            <span>Denda</span>
+                            <span id="tagihan-denda">Memuat...</span>
+                        </div>
+
+                        <div class="payment-estimate-row">
+                            <strong>Total Tagihan</strong>
+                            <strong id="tagihan-total">Memuat...</strong>
+                        </div>
+
+                        <small id="tagihan-status">
+                            Menghitung tagihan berdasarkan tanggal pembayaran.
+                        </small>
                     </div>
 
                     <div class="anggota-field">
