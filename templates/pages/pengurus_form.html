@@ -1,0 +1,49 @@
+
+{{define "content"}}
+<section class="page anggota-page">
+    <div class="anggota-heading">
+        <div>
+            <h1>{{if .IsEdit}}Ubah Pengurus{{else}}Tambah Pengurus{{end}}</h1>
+            <p class="anggota-subtitle">Lengkapi informasi akun pengurus</p>
+        </div>
+        <a href="/pengurus" class="btn anggota-add-btn">Kembali</a>
+    </div>
+
+    <div class="anggota-card" style="padding:24px;max-width:650px">
+        <form method="post" action="{{if .IsEdit}}/pengurus/ubah/{{.ID}}{{else}}/pengurus{{end}}">
+            <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" maxlength="50" required value="{{.Isian.Username}}">
+                {{with index .Error "username"}}
+                    <small class="form-error">{{.}}</small>
+                {{end}}
+            </div>
+
+            <div class="form-group">
+                <label for="nama_lengkap">Nama Lengkap</label>
+                <input id="nama_lengkap" type="text" name="nama_lengkap" maxlength="100" required value="{{.Isian.NamaLengkap}}">
+                {{with index .Error "nama_lengkap"}}
+                    <small class="form-error">{{.}}</small>
+                {{end}}
+            </div>
+
+            {{if not .IsEdit}}
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" minlength="8" required>
+                {{with index .Error "password"}}
+                    <small class="form-error">{{.}}</small>
+                {{end}}
+                <small>Minimal 8 karakter.</small>
+            </div>
+            {{end}}
+
+            <button type="submit" class="btn anggota-add-btn">
+                {{if .IsEdit}}Simpan Perubahan{{else}}Buat Akun Pengurus{{end}}
+            </button>
+        </form>
+    </div>
+</section>
+{{end}}

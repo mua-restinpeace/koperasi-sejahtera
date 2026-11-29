@@ -27,6 +27,7 @@ type Service struct {
 	Laporan    LaporanService
 	Pinjaman   PinjamanService
 	Pembayaran PembayaranService
+	Pengurus   PengurusService
 }
 
 // New membuat Handler dan memuat seluruh template dari templatesFS, yang

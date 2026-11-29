@@ -17,19 +17,33 @@ func (SesiRepo) Create(ctx context.Context, db database.DBTX, s model.Sesi) erro
 	return petakanError(err, "create sesi")
 }
 
-// CariAktif mengembalikan sesi beserta pengguna aktif pemiliknya bila token dikenal dan belum kedaluwarsa
+// CariAktif mengembalikan sesi beserta pengguna aktif pemiliknya bila token dikenal dan belum kedaluwarsa.
 func (SesiRepo) CariAktif(ctx context.Context, db database.DBTX, tokenHash string, sekarang time.Time) (model.Sesi, model.Pengguna, error) {
 	var (
 		s model.Sesi
 		p model.Pengguna
 	)
 
-	query := `SELECT s.id, s.id_pengguna, s.token_hash, s.csrf_token, s.dibuat_pada, s.kedaluwarsa_pada, p.id, p.username, p.password_hash, p.nama_lengkap, p.aktif
-	FROM sesi s join pengguna p
-	ON p.id = s.id_pengguna
+	query := `SELECT s.id, s.id_pengguna, s.token_hash, s.csrf_token, s.dibuat_pada, s.kedaluwarsa_pada,
+		p.id, p.username, p.password_hash, p.nama_lengkap, p.aktif, p.role
+	FROM sesi s
+	JOIN pengguna p ON p.id = s.id_pengguna
 	WHERE s.token_hash = ? AND s.kedaluwarsa_pada > ? AND p.aktif = 1`
 
-	err := db.QueryRowContext(ctx, query, tokenHash, sekarang.UTC()).Scan(&s.ID, &s.IDPengguna, &s.TokenHash, &s.CSRFToken, &s.DibuatPada, &s.KedaluwarsaPada, &p.ID, &p.Username, &p.PasswordHash, &p.NamaLengkap, &p.Aktif)
+	err := db.QueryRowContext(ctx, query, tokenHash, sekarang.UTC()).Scan(
+		&s.ID,
+		&s.IDPengguna,
+		&s.TokenHash,
+		&s.CSRFToken,
+		&s.DibuatPada,
+		&s.KedaluwarsaPada,
+		&p.ID,
+		&p.Username,
+		&p.PasswordHash,
+		&p.NamaLengkap,
+		&p.Aktif,
+		&p.Role,
+	)
 
 	return s, p, petakanError(err, "cari sesi")
 }
@@ -40,7 +54,7 @@ func (SesiRepo) HapusByTokenHash(ctx context.Context, db database.DBTX, tokenHas
 	return petakanError(err, "hapus sesi")
 }
 
-// HapusKedaluwarsa membersihkan sesi yang sudah lewat waktu
+// HapusKedaluwarsa membersihkan sesi yang sudah lewat waktu.
 func (SesiRepo) HapusKedaluwarsa(ctx context.Context, db database.DBTX, sekarang time.Time) error {
 	query := `DELETE FROM sesi WHERE kedaluwarsa_pada <= ?`
 	_, err := db.ExecContext(ctx, query, sekarang.UTC())

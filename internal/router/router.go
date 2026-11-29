@@ -30,6 +30,11 @@ func (r *router) Protected(pola string, fn http.HandlerFunc) {
 	r.mux.Handle(pola, middleware.RequireLogin(middleware.CSRF(fn)))
 }
 
+// AdminProtected mendaftarkan rute khusus admin.
+func (r *router) AdminProtected(pola string, fn http.HandlerFunc) {
+	r.mux.Handle(pola, middleware.RequireAdmin(middleware.CSRF(fn)))
+}
+
 // NewRouter mengembalikan seluruh rute aplikas
 func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
@@ -50,6 +55,16 @@ func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logg
 	r.Public("POST /login", h.Login)
 	r.Protected("GET /{$}", h.Beranda)
 	r.Protected("POST /logout", h.Logout)
+
+	// Manajemen Pengurus — khusus administrator
+	r.AdminProtected("GET /pengurus", h.DaftarPengurus)
+	r.AdminProtected("GET /pengurus/baru", h.FormTambahPengurus)
+	r.AdminProtected("POST /pengurus", h.SimpanPengurus)
+	r.AdminProtected("GET /pengurus/ubah/{id}", h.FormUbahPengurus)
+	r.AdminProtected("POST /pengurus/ubah/{id}", h.SimpanUbahPengurus)
+	r.AdminProtected("POST /pengurus/password/{id}", h.UbahPasswordPengurus)
+	r.AdminProtected("POST /pengurus/nonaktifkan/{id}", h.NonaktifkanPengurus)
+	r.AdminProtected("POST /pengurus/aktifkan/{id}", h.AktifkanPengurus)
 
 	// Anggota
 	r.Protected("GET /anggota", r.h.GetListFiltered)

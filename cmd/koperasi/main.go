@@ -75,6 +75,12 @@ func run(log *slog.Logger) error {
 	anggotaSvc := service.NewAnggotaService(sumber, repository.AnggotaRepo{}, repository.SimpananRepo{}, repository.PinjamanRepo{}, auditSvc, cfg.SimpananPokok, zona, nil)
 	simpananSvc := service.NewSimpananService(sumber, repository.AnggotaRepo{}, repository.SimpananRepo{}, auditSvc, cfg.SimpananWajib, zona, nil)
 
+	pengurusSvc := service.NewPengurusService(
+		sumber,
+		repository.PenggunaRepo{},
+		service.HasherPBKDF2{},
+	)
+
 	laporanSvc := service.NewLaporanService(sumber, repository.LaporanRepo{}, cfg.BiayaAdminBps, zona, nil).DenganWajib(cfg.SimpananWajib)
 	pinjamanSvc := service.NewPinjamanService(
 		sumber,
@@ -99,6 +105,7 @@ func run(log *slog.Logger) error {
 		Laporan:    laporanSvc,
 		Pinjaman:   pinjamanSvc,
 		Pembayaran: pembayaranSvc,
+		Pengurus:   pengurusSvc,
 	})
 
 	if err != nil {

@@ -1,0 +1,76 @@
+
+{{define "content"}}
+<section class="page anggota-page">
+    <div class="anggota-heading">
+        <div>
+            <h1>Manajemen Pengurus</h1>
+            <p class="anggota-subtitle">Kelola akun pengguna pengurus koperasi</p>
+        </div>
+        <a href="/pengurus/baru" class="btn anggota-add-btn">+ Tambah Pengurus</a>
+    </div>
+
+    {{if .Pesan}}
+    <div class="alert alert-success">{{.Pesan}}</div>
+    {{end}}
+
+    <div class="anggota-card">
+        <div class="anggota-table-wrapper">
+            <table class="anggota-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Nama Lengkap</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Pengurus}}
+                    <tr>
+                        <td class="anggota-number">{{.Username}}</td>
+                        <td><strong>{{.NamaLengkap}}</strong></td>
+                        <td>
+                            {{if .Aktif}}
+                                <span class="anggota-badge anggota-badge-active">Aktif</span>
+                            {{else}}
+                                <span class="anggota-badge anggota-badge-exit">Nonaktif</span>
+                            {{end}}
+                        </td>
+                        <td class="anggota-action">
+                            {{if ne .Username "davin"}}
+                                <a href="/pengurus/ubah/{{.ID}}" class="anggota-detail-btn">Edit</a>
+
+                                {{if .Aktif}}
+                                    <form method="post" action="/pengurus/password/{{.ID}}" style="display:inline">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <input type="password" name="password" placeholder="Password baru" minlength="8" required>
+                                        <button type="submit" class="btn-cari">Ubah Password</button>
+                                    </form>
+
+                                    <form method="post" action="/pengurus/nonaktifkan/{{.ID}}" style="display:inline" onsubmit="return confirm('Nonaktifkan akun pengurus ini?')">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <button type="submit" class="btn-cari">Nonaktifkan</button>
+                                    </form>
+                                {{else}}
+                                    <form method="post" action="/pengurus/aktifkan/{{.ID}}" style="display:inline" onsubmit="return confirm('Aktifkan kembali akun pengurus ini?')">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <button type="submit" class="btn-cari">Aktifkan</button>
+                                    </form>
+                                {{end}}
+                            {{else}}
+                                <span class="anggota-muted">Akun dilindungi</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="4" class="anggota-empty">Belum ada data pengurus.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <p class="anggota-info">Akun yang dinonaktifkan tetap tersimpan dan tidak dapat digunakan untuk login.</p>
+    </div>
+</section>
+{{end}}
