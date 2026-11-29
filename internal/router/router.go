@@ -92,6 +92,7 @@ func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logg
 	r.Protected("GET /pinjaman/{id}", r.h.DetailPinjaman)
 
 	// Pembayaran dan pembatalan pembayaran
+	r.Protected("GET /pinjaman/{id}/pratinjau-tagihan", r.h.PratinjauTagihanAngsuran)
 	r.Protected("POST /pinjaman/{id}/pembayaran", r.h.CatatPembayaran)
 	r.Protected("POST /pinjaman/{id}/pelunasan", r.h.CatatPelunasan)
 	r.Protected("POST /pinjaman/{id}/pembayaran/{pembayaranID}/batal", r.h.BatalkanPembayaran)
