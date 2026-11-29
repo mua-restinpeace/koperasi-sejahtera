@@ -678,12 +678,40 @@ func (s *PembayaranService) PratinjauTagihanAngsuran(
 			return err
 		}
 
-		for _, angsuran := range status {
+		// Cari angsuran berjalan berdasarkan bulan dan tahun pembayaran.
+		indeksBulanBerjalan := -1
+
+		for i, angsuran := range status {
+			if angsuran.JatuhTempo.Year() == tanggal.Year() &&
+				angsuran.JatuhTempo.Month() == tanggal.Month() &&
+				(angsuran.SisaPokok() > 0 ||
+					angsuran.SisaJasa() > 0 ||
+					angsuran.DendaTerutang > 0) {
+				indeksBulanBerjalan = i
+				break
+			}
+		}
+
+		// Hitung seluruh tunggakan dan angsuran bulan berjalan.
+		for i, angsuran := range status {
+			tglJatuhTempo := time.Date(
+				angsuran.JatuhTempo.Year(),
+				angsuran.JatuhTempo.Month(),
+				angsuran.JatuhTempo.Day(),
+				0, 0, 0, 0, time.UTC,
+			)
+
+			sudahJatuhTempo := !tglJatuhTempo.After(tanggal)
+			angsuranBerjalan := i == indeksBulanBerjalan
+
+			if !sudahJatuhTempo && !angsuranBerjalan {
+				continue
+			}
+
 			rincian.SisaPokok += angsuran.SisaPokok()
 			rincian.SisaJasa += angsuran.SisaJasa()
 			rincian.Denda += angsuran.DendaTerutang
 		}
-
 		rincian.Total = rincian.SisaPokok +
 			rincian.SisaJasa +
 			rincian.Denda
