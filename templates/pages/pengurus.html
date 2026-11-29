@@ -43,7 +43,9 @@
                                 {{if .Aktif}}
                                     <form method="post" action="/pengurus/password/{{.ID}}" style="display:inline">
                                         <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
-                                        <input type="password" name="password" placeholder="Password baru" minlength="8" required>
+                                        <div class="anggota-field">
+                                            <input type="password" name="password" placeholder="Password baru" minlength="8" required>
+                                        </div>
                                         <button type="submit" class="btn-cari">Ubah Password</button>
                                     </form>
 

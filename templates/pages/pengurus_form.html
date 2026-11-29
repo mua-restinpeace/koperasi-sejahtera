@@ -13,7 +13,7 @@
         <form method="post" action="{{if .IsEdit}}/pengurus/ubah/{{.ID}}{{else}}/pengurus{{end}}">
             <input type="hidden" name="csrf_token" value="{{.CSRF}}">
 
-            <div class="form-group">
+            <div class="anggota-field">
                 <label for="username">Username</label>
                 <input id="username" type="text" name="username" maxlength="50" required value="{{.Isian.Username}}">
                 {{with index .Error "username"}}
@@ -21,7 +21,7 @@
                 {{end}}
             </div>
 
-            <div class="form-group">
+            <div class="anggota-field">
                 <label for="nama_lengkap">Nama Lengkap</label>
                 <input id="nama_lengkap" type="text" name="nama_lengkap" maxlength="100" required value="{{.Isian.NamaLengkap}}">
                 {{with index .Error "nama_lengkap"}}
@@ -30,7 +30,7 @@
             </div>
 
             {{if not .IsEdit}}
-            <div class="form-group">
+            <div class="anggota-field">
                 <label for="password">Password</label>
                 <input id="password" type="password" name="password" minlength="8" required>
                 {{with index .Error "password"}}
