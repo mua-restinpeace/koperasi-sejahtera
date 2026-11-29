@@ -41,16 +41,21 @@
                                 <a href="/pengurus/ubah/{{.ID}}" class="anggota-detail-btn">Edit</a>
 
                                 {{if .Aktif}}
-                                <form method="post" action="/pengurus/password/{{.ID}}" style="display:inline">
-                                    <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
-                                    <input type="password" name="password" placeholder="Password baru" minlength="8" required>
-                                    <button type="submit" class="btn-cari">Ubah Password</button>
-                                </form>
+                                    <form method="post" action="/pengurus/password/{{.ID}}" style="display:inline">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <input type="password" name="password" placeholder="Password baru" minlength="8" required>
+                                        <button type="submit" class="btn-cari">Ubah Password</button>
+                                    </form>
 
-                                <form method="post" action="/pengurus/nonaktifkan/{{.ID}}" style="display:inline" onsubmit="return confirm('Nonaktifkan akun pengurus ini?')">
-                                    <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
-                                    <button type="submit" class="btn-cari">Nonaktifkan</button>
-                                </form>
+                                    <form method="post" action="/pengurus/nonaktifkan/{{.ID}}" style="display:inline" onsubmit="return confirm('Nonaktifkan akun pengurus ini?')">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <button type="submit" class="btn-cari">Nonaktifkan</button>
+                                    </form>
+                                {{else}}
+                                    <form method="post" action="/pengurus/aktifkan/{{.ID}}" style="display:inline" onsubmit="return confirm('Aktifkan kembali akun pengurus ini?')">
+                                        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                                        <button type="submit" class="btn-cari">Aktifkan</button>
+                                    </form>
                                 {{end}}
                             {{else}}
                                 <span class="anggota-muted">Akun dilindungi</span>

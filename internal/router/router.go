@@ -64,6 +64,7 @@ func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logg
 	r.AdminProtected("POST /pengurus/ubah/{id}", h.SimpanUbahPengurus)
 	r.AdminProtected("POST /pengurus/password/{id}", h.UbahPasswordPengurus)
 	r.AdminProtected("POST /pengurus/nonaktifkan/{id}", h.NonaktifkanPengurus)
+	r.AdminProtected("POST /pengurus/aktifkan/{id}", h.AktifkanPengurus)
 
 	// Anggota
 	r.Protected("GET /anggota", r.h.GetListFiltered)

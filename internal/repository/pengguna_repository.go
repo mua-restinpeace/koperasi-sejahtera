@@ -174,3 +174,27 @@ func (PenggunaRepo) DeactivatePengurus(ctx context.Context, db database.DBTX, id
 
 	return nil
 }
+
+// ActivatePengurus mengaktifkan kembali akun pengurus.
+// Akun davin tidak dapat diubah melalui fitur ini.
+func (PenggunaRepo) ActivatePengurus(ctx context.Context, db database.DBTX, id int64) error {
+	query := `UPDATE pengguna
+		SET aktif = 1
+		WHERE id = ? AND role = 'pengurus'
+		AND username <> 'davin' AND aktif = 0`
+
+	result, err := db.ExecContext(ctx, query, id)
+	if err != nil {
+		return petakanError(err, "ActivatePengurus")
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return petakanError(err, "ActivatePengurus RowsAffected")
+	}
+	if affected == 0 {
+		return ErrTidakDitemukan
+	}
+
+	return nil
+}

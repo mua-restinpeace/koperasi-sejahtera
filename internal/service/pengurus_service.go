@@ -18,6 +18,7 @@ type PengurusRepository interface {
 	UpdatePengurus(ctx context.Context, db database.DBTX, id int64, username, namaLengkap string) error
 	UpdatePassword(ctx context.Context, db database.DBTX, id int64, passwordHash string) error
 	DeactivatePengurus(ctx context.Context, db database.DBTX, id int64) error
+	ActivatePengurus(ctx context.Context, db database.DBTX, id int64) error
 }
 
 // PengurusService menangani aturan bisnis akun pengurus.
@@ -192,4 +193,13 @@ func (s *PengurusService) Nonaktifkan(ctx context.Context, id int64) error {
 	}
 
 	return s.repo.DeactivatePengurus(ctx, s.db, id)
+}
+
+// Aktifkan mengaktifkan kembali akun pengurus.
+func (s *PengurusService) Aktifkan(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return repository.ErrTidakDitemukan
+	}
+
+	return s.repo.ActivatePengurus(ctx, s.db, id)
 }

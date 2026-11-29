@@ -17,6 +17,7 @@ type PengurusService interface {
 	Ubah(ctx context.Context, id int64, in service.UbahPengurusInput) error
 	UbahPassword(ctx context.Context, id int64, password string) error
 	Nonaktifkan(ctx context.Context, id int64) error
+	Aktifkan(ctx context.Context, id int64) error
 }
 
 type dataListPengurus struct {
@@ -196,5 +197,23 @@ func (h *Handler) NonaktifkanPengurus(w http.ResponseWriter, r *http.Request) {
 		h.error(w, r, err)
 	default:
 		http.Redirect(w, r, "/pengurus?berhasil=nonaktif", http.StatusSeeOther)
+	}
+}
+
+func (h *Handler) AktifkanPengurus(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		h.notFound(w)
+		return
+	}
+
+	err = h.svc.Pengurus.Aktifkan(r.Context(), id)
+	switch {
+	case errors.Is(err, repository.ErrTidakDitemukan):
+		h.notFound(w)
+	case err != nil:
+		h.error(w, r, err)
+	default:
+		http.Redirect(w, r, "/pengurus?berhasil=aktif", http.StatusSeeOther)
 	}
 }
