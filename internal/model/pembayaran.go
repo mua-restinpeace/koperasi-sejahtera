@@ -11,12 +11,15 @@ const (
 )
 
 type Pembayaran struct {
-	ID           int64
-	IDPinjaman   int64
-	Jenis        JenisPembayaran
-	TanggalBayar time.Time
-	Jumlah       int64
-	BiayaAdmin   int64 // hanya untuk pelunasan; bukan bagian dari alokasi angsuran
+	ID               int64
+	IDPinjaman       int64
+	Jenis            JenisPembayaran
+	TanggalBayar     time.Time
+	Jumlah           int64
+	BiayaAdmin       int64 // hanya untuk pelunasan; bukan bagian dari alokasi angsuran
+	Keterangan       string
+	DibatalkanPada   *time.Time
+	AlasanPembatalan string
 }
 
 type RincianPelunasan struct {
@@ -26,4 +29,11 @@ type RincianPelunasan struct {
 	JasaBulanBerjalan int64 // jasa satu angsuran berikutnya yang belum jatuh tempo
 	BiayaAdmin        int64
 	Total             int64
+}
+
+type RincianTagihanAngsuran struct {
+	SisaPokok int64
+	SisaJasa  int64
+	Denda     int64
+	Total     int64
 }

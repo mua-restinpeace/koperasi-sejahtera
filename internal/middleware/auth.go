@@ -44,6 +44,24 @@ func RequireLogin(next http.Handler) http.Handler {
 	})
 }
 
+// RequireAdmin hanya mengizinkan pengguna dengan role admin.
+func RequireAdmin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id, ok := service.IdentitasDari(r.Context())
+		if !ok {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+
+		if id.Role != "admin" {
+			http.Error(w, "Akses ditolak: khusus administrator", http.StatusForbidden)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 // CSRF menolak permintaan yang mengubah data
 // (selain GET/HEAD/OPTIONS) bila token pada form tidak sama dengan token sesi
 func CSRF(next http.Handler) http.Handler {

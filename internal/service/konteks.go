@@ -9,17 +9,18 @@ import (
 	"strings"
 )
 
-// Identitas adalah pengurus yang sedang login, dibawa lewat context.
+// Identitas adalah pengurus atau admin yang sedang login, dibawa lewat context.
 type Identitas struct {
 	IDPengguna  int64
 	Username    string
 	NamaLengkap string
+	Role        string
 	CSRFToken   string
 }
 
 type kunciIdentitas struct{}
 
-// DenganIdentitas mengembalikan context yang membawa identitas pengurus.
+// DenganIdentitas mengembalikan context yang membawa identitas pengguna.
 func DenganIdentitas(ctx context.Context, id Identitas) context.Context {
 	return context.WithValue(ctx, kunciIdentitas{}, id)
 }

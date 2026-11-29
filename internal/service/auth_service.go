@@ -156,7 +156,14 @@ func (s *AuthService) Authenticate(ctx context.Context, token string) (Identitas
 		return Identitas{}, fmt.Errorf("authenticate: %w", err)
 	}
 
-	return Identitas{IDPengguna: p.ID, Username: p.Username, NamaLengkap: p.NamaLengkap, CSRFToken: sesi.CSRFToken}, nil
+	return Identitas{
+		IDPengguna:  p.ID,
+		Username:    p.Username,
+		NamaLengkap: p.NamaLengkap,
+		Role:        p.Role,
+		CSRFToken:   sesi.CSRFToken,
+	}, nil
+
 }
 
 // HELPER //

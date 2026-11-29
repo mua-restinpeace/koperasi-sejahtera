@@ -30,6 +30,11 @@ func (r *router) Protected(pola string, fn http.HandlerFunc) {
 	r.mux.Handle(pola, middleware.RequireLogin(middleware.CSRF(fn)))
 }
 
+// AdminProtected mendaftarkan rute khusus admin.
+func (r *router) AdminProtected(pola string, fn http.HandlerFunc) {
+	r.mux.Handle(pola, middleware.RequireAdmin(middleware.CSRF(fn)))
+}
+
 // NewRouter mengembalikan seluruh rute aplikas
 func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
@@ -51,6 +56,16 @@ func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logg
 	r.Protected("GET /{$}", h.Beranda)
 	r.Protected("POST /logout", h.Logout)
 
+	// Manajemen Pengurus — khusus administrator
+	r.AdminProtected("GET /pengurus", h.DaftarPengurus)
+	r.AdminProtected("GET /pengurus/baru", h.FormTambahPengurus)
+	r.AdminProtected("POST /pengurus", h.SimpanPengurus)
+	r.AdminProtected("GET /pengurus/ubah/{id}", h.FormUbahPengurus)
+	r.AdminProtected("POST /pengurus/ubah/{id}", h.SimpanUbahPengurus)
+	r.AdminProtected("POST /pengurus/password/{id}", h.UbahPasswordPengurus)
+	r.AdminProtected("POST /pengurus/nonaktifkan/{id}", h.NonaktifkanPengurus)
+	r.AdminProtected("POST /pengurus/aktifkan/{id}", h.AktifkanPengurus)
+
 	// Anggota
 	r.Protected("GET /anggota", r.h.GetListFiltered)
 	r.Protected("GET /anggota/baru", r.h.FormAnggota)
@@ -68,6 +83,34 @@ func NewRouter(h *handler.Handler, auth middleware.Authenticator, log *slog.Logg
 	r.Protected("POST /simpanan/{id}/setor", r.h.SetorSukarela)
 	r.Protected("POST /simpanan/{id}/tarik", r.h.TarikSukarela)
 	r.Protected("POST /simpanan/transaksi/{id}/batal", r.h.BatalSimpanan)
+
+	// Laporan
+	r.Protected("GET /laporan", r.h.Laporan)
+	r.Protected("GET /laporan/pinjaman", r.h.LaporanPinjaman)
+	r.Protected("GET /laporan/pinjaman/{id}", r.h.LaporanKartu)
+	r.Protected("GET /laporan/pinjaman/{id}/csv", r.h.LaporanKartuCSV)
+	r.Protected("GET /laporan/pendapatan", r.h.LaporanPendapatan)
+	r.Protected("GET /laporan/pendapatan/csv", r.h.LaporanPendapatanCSV)
+	r.Protected("GET /laporan/tunggakan", r.h.LaporanTunggakan)
+	r.Protected("GET /laporan/tunggakan/csv", r.h.LaporanTunggakanCSV)
+	r.Protected("GET /laporan/simpanan-wajib", r.h.LaporanWajib)
+	r.Protected("GET /laporan/simpanan-wajib/csv", r.h.LaporanWajibCSV)
+
+	// Angsuran
+	r.Protected("GET /angsuran", r.h.DaftarAngsuran)
+	r.Protected("GET /angsuran/{id}", r.h.HalamanPembayaranAngsuran)
+
+	// Pinjaman
+	r.Protected("GET /pinjaman", r.h.DaftarPinjaman)
+	r.Protected("GET /pinjaman/baru", r.h.FormPengajuan)
+	r.Protected("GET /pinjaman/{id}", r.h.DetailPinjaman)
+	r.Protected("POST /pinjaman", r.h.SimpanPinjaman)
+
+	// Pembayaran dan pembatalan pembayaran
+	r.Protected("GET /pinjaman/{id}/pratinjau-tagihan", r.h.PratinjauTagihanAngsuran)
+	r.Protected("POST /pinjaman/{id}/pembayaran", r.h.CatatPembayaran)
+	r.Protected("POST /pinjaman/{id}/pelunasan", r.h.CatatPelunasan)
+	r.Protected("POST /pinjaman/{id}/pembayaran/{pembayaranID}/batal", r.h.BatalkanPembayaran)
 
 	// urutan dari luar ke dalam: header, log, batas body, sesi, lalu mux.
 	var out http.Handler = mux
