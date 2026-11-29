@@ -678,19 +678,15 @@ func (s *PembayaranService) PratinjauTagihanAngsuran(
 			return err
 		}
 
-		// Cari angsuran berjalan: angsuran pertama yang belum jatuh tempo
-		// dan masih memiliki sisa jasa.
+		// Cari angsuran berjalan berdasarkan bulan dan tahun pembayaran.
 		indeksBulanBerjalan := -1
 
 		for i, angsuran := range status {
-			tglJatuhTempo := time.Date(
-				angsuran.JatuhTempo.Year(),
-				angsuran.JatuhTempo.Month(),
-				angsuran.JatuhTempo.Day(),
-				0, 0, 0, 0, time.UTC,
-			)
-
-			if tglJatuhTempo.After(tanggal) && angsuran.SisaJasa() > 0 {
+			if angsuran.JatuhTempo.Year() == tanggal.Year() &&
+				angsuran.JatuhTempo.Month() == tanggal.Month() &&
+				(angsuran.SisaPokok() > 0 ||
+					angsuran.SisaJasa() > 0 ||
+					angsuran.DendaTerutang > 0) {
 				indeksBulanBerjalan = i
 				break
 			}

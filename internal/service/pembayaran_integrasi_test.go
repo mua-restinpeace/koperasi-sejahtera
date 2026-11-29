@@ -383,7 +383,7 @@ func TestIntegrasi_PratinjauTagihanSebelumJatuhTempo(t *testing.T) {
 	}
 }
 
-func TestIntegrasi_PratinjauTagihanTunggakanDanAngsuranBerjalan(t *testing.T) {
+func TestIntegrasi_PratinjauTagihanSetelahJatuhTempo(t *testing.T) {
 	_, svc, ctx, idPinjaman := siapPembayaranIntegrasi(t)
 
 	hasil, err := svc.PratinjauTagihanAngsuran(
@@ -395,16 +395,16 @@ func TestIntegrasi_PratinjauTagihanTunggakanDanAngsuranBerjalan(t *testing.T) {
 		t.Fatalf("PratinjauTagihanAngsuran: %v", err)
 	}
 
-	if hasil.SisaPokok != 2000000 {
-		t.Errorf("sisa pokok = %d, ingin 2000000", hasil.SisaPokok)
+	if hasil.SisaPokok != 1000000 {
+		t.Errorf("sisa pokok = %d, ingin 1000000", hasil.SisaPokok)
 	}
-	if hasil.SisaJasa != 120000 {
-		t.Errorf("sisa jasa = %d, ingin 120000", hasil.SisaJasa)
+	if hasil.SisaJasa != 60000 {
+		t.Errorf("sisa jasa = %d, ingin 60000", hasil.SisaJasa)
 	}
 	if hasil.Denda != 2000 {
 		t.Errorf("denda = %d, ingin 2000", hasil.Denda)
 	}
-	if hasil.Total != 2122000 {
-		t.Errorf("total = %d, ingin 2122000", hasil.Total)
+	if hasil.Total != 1062000 {
+		t.Errorf("total = %d, ingin 1062000", hasil.Total)
 	}
 }
