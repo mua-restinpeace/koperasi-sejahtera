@@ -4,21 +4,37 @@ Aplikasi web untuk mencatat simpanan dan pinjaman anggota koperasi karyawan: pen
 simpanan pokok/wajib/sukarela, pinjaman dengan jadwal angsuran, denda, pelunasan dipercepat, dan laporan.
 Dipakai oleh pengurus (login), bukan oleh anggota.
 
-Dibuat dengan Go (hanya `net/http` dari pustaka standar + `html/template`) dan MySQL 8.
+Dibuat dengan Go (`net/http` dari pustaka standar + `html/template`) dan MySQL 8.
+Tugas akhir mata kuliah Pemrograman Web, dikerjakan oleh tim beranggotakan 5 orang.
 
-> **Status:** cabang `develop`. Sudah ada: login, inti perhitungan (jadwal, denda, alokasi, pelunasan, dengan tes),
-> fitur **Anggota** lengkap (daftar, cari/filter, detail, ubah, keluar), dan fitur **Simpanan** (setor wajib,
-> setor/tarik sukarela, saldo + riwayat, pembatalan transaksi). Fitur **Anggota** adalah
-> **contoh acuan**: fitur lain meniru polanya (lihat [Cara kerja kode](#cara-kerja-kode-ikuti-fitur-anggota)).
+## Fitur
+
+| Modul | Yang bisa dilakukan |
+| --- | --- |
+| **Anggota** | Daftar, cari dan filter, detail, ubah data, keluar (simpanan dikembalikan) |
+| **Simpanan** | Setor wajib, setor dan tarik sukarela, saldo dan riwayat, pembatalan transaksi |
+| **Pinjaman** | Pengajuan dengan batas pinjaman, jadwal angsuran otomatis, daftar dan detail |
+| **Pembayaran** | Bayar angsuran, pratinjau tagihan, pelunasan dipercepat, pembatalan dengan hitung ulang alokasi |
+| **Laporan** | Kartu pinjaman, pendapatan bulanan, tunggakan, simpanan wajib belum dibayar, ekspor CSV |
+| **Pengurus** | Kelola akun pengurus: tambah, ubah, ganti kata sandi, aktif/nonaktif (khusus admin) |
+
+## Hal teknis
+
+- **Arsitektur berlapis:** router, handler, service, repository. Service bergantung pada interface, sehingga tes unit berjalan tanpa database.
+- **Konsistensi data:** perubahan data dijalankan dalam transaksi, dengan penguncian baris (`SELECT ... FOR UPDATE`) dan log audit.
+- **Keamanan:** kata sandi di-hash dengan PBKDF2-SHA256, sesi disimpan di server, token CSRF, peran admin/pengurus, dan header keamanan.
+- **Uang:** selalu `int64` rupiah, tanpa floating point.
+- **Pengujian:** tes table-driven, tes properti acak untuk alokasi pembayaran, dan tes integrasi dengan MySQL.
+- **CI:** GitHub Actions menjalankan `gofmt`, `go vet`, `go test -race`, dan tes integrasi.
 
 ## Dokumen penting
 
 | Dokumen | Isi |
 | --- | --- |
-| [`docs/spec-perhitungan.md`](docs/spec-perhitungan.md) | Aturan hitung uang. Setiap angka di bagian 6 adalah tes. |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Aturan kode dan alur kerja tim. |
-| [`docs/setup-lokal.md`](docs/setup-lokal.md) | Catatan setup yang lebih singkat. |
-| PRD | Kebutuhan fitur F-1 s.d. F-27 dan laporan L-1 s.d. L-4 (di luar repo, minta ke ketua tim). |
+| [`spec-perhitungan.md`](spec-perhitungan.md) | Aturan hitung uang beserta contoh perhitungannya. |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Aturan kode dan alur kerja tim. |
+| [`setup-lokal.md`](setup-lokal.md) | Catatan setup yang lebih singkat. |
+| PRD | Kebutuhan fitur F-1 s.d. F-27 dan laporan L-1 s.d. L-4 (di luar repo). |
 
 ---
 
@@ -28,7 +44,7 @@ Dibuat dengan Go (hanya `net/http` dari pustaka standar + `html/template`) dan M
 
 | Alat | Versi | Catatan |
 | --- | --- | --- |
-| Go | sesuai baris `go 1.27.0` di [`go.mod`](go.mod) | Cek dengan `go version`. |
+| Go | sesuai baris `go 1.27.0` di [`go.mod`](../go.mod) | Cek dengan `go version`. |
 | MySQL | **8.0.16 atau lebih baru** | Versi lama tidak menegakkan `CHECK` constraint, skema bergantung padanya. |
 | Klien `mysql` | bawaan MySQL | Untuk memuat data contoh. |
 | [golang-migrate](https://github.com/golang-migrate/migrate/tree/master/cmd/migrate) | v4, dengan driver mysql | Pasang sekali: `go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@latest` |
@@ -41,7 +57,6 @@ Pastikan folder `$(go env GOPATH)/bin` ada di `PATH` supaya perintah `migrate` d
 ```sh
 git clone https://github.com/mua-restinpeace/koperasi-sejahtera.git
 cd koperasi-sejahtera
-git checkout develop
 go mod download
 ```
 
@@ -67,7 +82,7 @@ cp .env.example .env
 ```
 
 Buka `.env` dan isi **hanya** `KOPERASI_DSN`. Variabel lain boleh dibiarkan kosong; nilai bawaannya ada di
-[`internal/config/config.go`](internal/config/config.go) (simpanan pokok Rp500.000, wajib Rp100.000, jasa 1%, dan seterusnya).
+[`internal/config/config.go`](../internal/config/config.go) (simpanan pokok Rp500.000, wajib Rp100.000, jasa 1%, dan seterusnya).
 
 ```env
 KOPERASI_DSN=koperasi:koperasi@tcp(127.0.0.1:3306)/koperasi?parseTime=true&loc=UTC&time_zone=%27%2B00%3A00%27
@@ -105,7 +120,7 @@ Isinya:
 
 | Data | Keterangan |
 | --- | --- |
-| Pengguna `admin` | **Satu-satunya akun yang bisa login.** Username `admin`, kata sandi `adminpassword99`. |
+| Pengguna `admin` | Satu-satunya akun contoh yang bisa login (perannya `pengurus`). Username `admin`, kata sandi `adminpassword99`. |
 | Pengguna `pengurus1`, `pengurus.nonaktif` | Kata sandinya masih placeholder, **belum bisa login**. |
 | 6 anggota `KKS-0001` s.d. `KKS-0006` | 4 aktif, 2 sudah keluar. |
 | `KKS-0001` Andi Pratama | Punya **pinjaman aktif**, jadi **tidak bisa dikeluarkan**. Berguna untuk mencoba penolakan. |
@@ -113,7 +128,17 @@ Isinya:
 
 > Akun `admin` hanya untuk pengembangan. **Jangan** dipakai atau dibiarkan ada di server sungguhan.
 > Angka pinjaman di data contoh hanya untuk mengisi tampilan; belum mengikuti
-> [`docs/spec-perhitungan.md`](docs/spec-perhitungan.md), jadi jangan dipakai untuk memeriksa perhitungan.
+> [`spec-perhitungan.md`](spec-perhitungan.md), jadi jangan dipakai untuk memeriksa perhitungan.
+
+### Membuat akun admin
+
+Menu **Pengurus** hanya terbuka untuk peran `admin`. Buat akunnya setelah migrasi (dan setelah data contoh, bila dipakai):
+
+```sh
+go run ./cmd/buat-pengguna -username superadmin -nama "Administrator" -role admin
+```
+
+Kata sandi diketik di terminal (tersembunyi, minimal 8 karakter).
 
 ### 7. Jalankan
 
@@ -128,7 +153,7 @@ Hentikan dengan `Ctrl+C` (server dimatikan dengan rapi). Port bisa diganti lewat
 
 ## Perintah sehari-hari
 
-Semua dijalankan dari akar repo. Tidak perlu `make`; berkas [`Makefile`](Makefile) hanya merangkum perintah yang sama.
+Semua dijalankan dari akar repo. Tidak perlu `make`; berkas [`Makefile`](../Makefile) hanya merangkum perintah yang sama.
 
 | Tujuan | Perintah |
 | --- | --- |
@@ -155,8 +180,16 @@ go test -race ./...
 ```
 
 Tes unit **tidak memerlukan database**: service diuji dengan repository tiruan (`fake_test.go`), dan
-handler/router diuji lewat `httptest` dengan service tiruan. Target `make test-integrasi` dan CI untuk
-tes dengan MySQL sungguhan sudah disiapkan, tetapi **belum ada berkas tes integrasi** (tag `integration`).
+handler/router diuji lewat `httptest` dengan service tiruan.
+
+### Tes integrasi (MySQL sungguhan)
+
+Tes bertag `integration` mengosongkan database, jadi namanya wajib berakhiran `_test`.
+
+```sh
+KOPERASI_TEST_DSN='koperasi:koperasi@tcp(127.0.0.1:3306)/koperasi_test?parseTime=true&loc=UTC' \
+    go test -tags integration -count=1 -race ./internal/...
+```
 
 ---
 
@@ -164,6 +197,7 @@ tes dengan MySQL sungguhan sudah disiapkan, tetapi **belum ada berkas tes integr
 
 ```
 cmd/koperasi/main.go         titik masuk: membaca config, membuat objek, menyambungkannya, menjalankan server
+cmd/buat-pengguna/main.go    alat baris perintah untuk membuat akun admin atau pengurus
 internal/config/             nilai koperasi (simpanan, jasa, denda, tenor) dan pengaturan server dari .env
 internal/model/              struct data polos (Anggota, TransaksiSimpanan, Pinjaman, ...)
 internal/repository/         SQL. Satu berkas per tabel/fitur. Tanpa aturan bisnis.
@@ -176,6 +210,8 @@ internal/database/           koneksi MySQL, tipe DBTX, pembantu transaksi
 templates/                   layout/ (kerangka), partials/ (header, sidebar), pages/ (satu berkas per halaman)
 static/css/app.css           gaya
 migrations/                  skema basis data (berkas bernomor urut) dan data contoh
+seed/                        data tambahan untuk menguji laporan
+docs/                        dokumentasi
 ```
 
 ---
@@ -248,14 +284,26 @@ Aturan tiap lapisan (supaya kode semua orang seragam):
 | `GET /anggota/baru` | `FormAnggota` | Form pendaftaran |
 | `POST /anggota` | `SimpanAnggota` | Simpan anggota baru dan setoran simpanan pokok |
 | `GET /anggota/{id}` | `DetailAnggota` | Profil, saldo simpanan, penanda pinjaman aktif |
-| `GET /anggota/update/{id}` | `FormUpdate` | Form ubah nama dan telepon |
-| `POST /anggota/update/{id}` | `SaveUpdateAnggota` | Simpan perubahan (log audit mencatat nilai sebelum dan sesudah) |
+| `GET /anggota/ubah/{id}` | `FormUpdate` | Form ubah nama dan telepon |
+| `POST /anggota/ubah/{id}` | `SaveUpdateAnggota` | Simpan perubahan (log audit mencatat nilai sebelum dan sesudah) |
 | `GET /anggota/keluar/{id}` | `FormAnggoaResign` | Konfirmasi: simpanan yang akan dikembalikan atau alasan penolakan |
 | `POST /anggota/keluar/{id}` | `AnggotaResign` | Keluarkan anggota (lihat di bawah) |
 
 Aturan **keluar**: ditolak bila anggota masih punya pinjaman aktif atau sudah keluar. Bila boleh, dalam
 satu transaksi: seluruh saldo pokok, wajib, dan sukarela dicatat sebagai penarikan (`tipe_mutasi = 'tarik'`),
 status anggota menjadi `keluar` dengan tanggal keluar hari ini (zona Asia/Jakarta), dan log audit ditulis.
+
+### Rute modul lain
+
+| URL | Fungsi | Akses |
+| --- | --- | --- |
+| `/simpanan/{id}` | Saldo, riwayat, setor, tarik | Login |
+| `/pinjaman`, `/pinjaman/baru`, `/pinjaman/{id}` | Daftar, pengajuan, detail, pembayaran, pelunasan | Login |
+| `/angsuran` | Daftar dan pembayaran angsuran | Login |
+| `/laporan` | Semua laporan dan ekspor CSV | Login |
+| `/pengurus` | Kelola akun pengurus | Admin |
+
+Daftar lengkap ada di [`router.go`](../internal/router/router.go).
 
 ### Menambah fitur baru (urutan yang disarankan)
 
@@ -280,7 +328,7 @@ status anggota menjadi `keluar` dengan tanggal keluar hari ini (zona Asia/Jakart
   `feat: detail & update anggota`, `fix: ...`, `docs: ...`, `test: ...`.
 - PR butuh minimal satu persetujuan dan CI hijau sebelum di-merge. Perubahan di `migrations/`, `internal/helper/` (perhitungan uang),
   dan berkas bersama membutuhkan persetujuan ketua tim.
-- Perubahan skema = berkas migrasi baru bernomor urut (`000004_xxx.up.sql` dan `.down.sql`). Minta nomor ke ketua tim.
+- Perubahan skema = berkas migrasi baru bernomor urut (`000005_xxx.up.sql` dan `.down.sql`). Minta nomor ke ketua tim.
   **Jangan mengubah migrasi yang sudah di-merge.**
 
 ---
@@ -294,6 +342,7 @@ status anggota menjadi `keluar` dengan tanggal keluar hari ini (zona Asia/Jakart
 | `migrate: command not found` | Belum terpasang, atau `$(go env GOPATH)/bin` belum ada di `PATH`. |
 | `Dirty database version N` | Migrasi N gagal di tengah. Perbaiki penyebabnya, lalu `migrate ... force N-1` dan jalankan `up` lagi (atau buat ulang database lokal). |
 | `go: go.mod requires go >= 1.27.0` | Versi Go terlalu lama. Perbarui Go. |
+| Menu Pengurus tidak muncul atau 403 | Akun bukan `admin`. Lihat [Membuat akun admin](#membuat-akun-admin). |
 | Login `pengurus1` selalu gagal | Wajar: kata sandi data contoh masih placeholder. Pakai `admin`. |
 | Halaman `POST` mengembalikan 403 | Form tidak memuat `csrf_token`, atau sesi sudah berakhir. Login ulang. |
 | `address already in use` | Port 8080 terpakai. Ubah `KOPERASI_ALAMAT` di `.env`. |
